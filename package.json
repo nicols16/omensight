@@ -1,0 +1,18 @@
+{
+  "name": "omensight",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MVP de inteligência comercial industrial para antecipar demanda por metais industriais",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "pipeline": "pnpm --filter @omensight/worker run start",
+    "dev:web": "pnpm --filter @omensight/web run dev",
+    "build": "pnpm -r run build --if-present",
+    "typecheck": "pnpm -r run typecheck --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

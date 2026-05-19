@@ -1,0 +1,18 @@
+{
+  "name": "@omensight/reports",
+  "version": "0.1.0",
+  "description": "Geração de one-pagers analíticos em Markdown e JSON espelho",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omensight/core": "workspace:*",
+    "@omensight/graph": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^22.0.0"
+  }
+}

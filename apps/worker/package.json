@@ -1,0 +1,22 @@
+{
+  "name": "@omensight/worker",
+  "version": "0.1.0",
+  "description": "Pipeline de coleta, normalização e geração de relatórios",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omensight/core": "workspace:*",
+    "@omensight/storage": "workspace:*",
+    "@omensight/scrapers": "workspace:*",
+    "@omensight/graph": "workspace:*",
+    "@omensight/inference": "workspace:*",
+    "@omensight/reports": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "@types/node": "^22.0.0"
+  }
+}

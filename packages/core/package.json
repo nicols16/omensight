@@ -1,0 +1,17 @@
+{
+  "name": "@omensight/core",
+  "version": "0.1.0",
+  "description": "Schemas, tipos e interface Scraper do Omensight",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^22.0.0"
+  }
+}

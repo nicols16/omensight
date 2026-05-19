@@ -1,0 +1,17 @@
+{
+  "name": "@omensight/graph",
+  "version": "0.1.0",
+  "description": "Normalização, extração de relações e hipóteses de demanda",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@omensight/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^22.0.0"
+  }
+}

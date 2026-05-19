@@ -1,0 +1,1 @@
+export { generateOnePager } from './template';
