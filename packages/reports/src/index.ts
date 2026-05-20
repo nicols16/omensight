@@ -1,1 +1,1 @@
-export { generateOnePager } from './template';
+export { generateOnePager, generateIndividualOnePager } from './template';

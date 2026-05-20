@@ -10,14 +10,41 @@
 - `credit_approval` — Aprovação de financiamento / enquadramento
 - `financing` — Contrato de financiamento assinado
 
-**URL de referência:** https://www.bndes.gov.br/wps/portal/site/home/transparencia/consulta-operacoes-bndes
+**URL de referência:** https://dadosabertos.bndes.gov.br/dataset/operacoes-financiamento
+
+**API utilizada:** CKAN Datastore — operações não automáticas (revisadas por analistas BNDES)
+- Resource ID: `6f56b78c-510f-44b6-8274-78a5b7e931f4`
+- ~23k registros, ~19 MB, atualização mensal
+- Sem necessidade de download de CSV
+
+**Variáveis de ambiente:**
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `BNDES_LOOKBACK_DAYS` | `90` | Dias para trás a coletar |
+| `BNDES_MAX_RECORDS` | `300` | Máximo de registros por execução |
+
+**Como rodar:**
+
+```bash
+# Pipeline completo (recomendado)
+pnpm pipeline
+
+# Saída gerada em:
+# data/raw/bndes/YYYY-MM-DD.json
+```
 
 **Campos relevantes no rawPayload:**
-- `empresa` — nome do tomador
-- `valor` — volume do financiamento
-- `objeto` — descrição do projeto (fonte principal de metal tags)
-- `programa` — programa BNDES (PSI, Energia Sustentável, etc.)
-- `statusOperacao` — status atual
+- `empresa` (`cliente`) — nome do tomador
+- `objeto` (`descricao_do_projeto`) — descrição do projeto (fonte principal de metal tags)
+- `valor` — volume formatado em BRL
+- `valorNumerico` — valor contratado numérico em reais
+- `municipio`, `uf` — localização
+- `setor`, `subsetor` — classificação BNDES
+- `programa` (`produto`) — produto BNDES (FINEM, MPME, etc.)
+- `statusOperacao` (`situacao_do_contrato`) — status atual
+- `dataContratacao` — data no formato `YYYY-MM-DD`
+- `numeroContrato` — identificador do contrato
+- `fonteUrl` — URL do dataset público
 
 **Keywords → metais:**
 - "transmissão elétrica", "linha de transmissão", "subestação" → **cobre + alumínio**

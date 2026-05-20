@@ -8,6 +8,7 @@ import {
   type EventType,
   type MetalTag,
 } from '@omensight/core';
+import { scoreOpportunity, adjustConfidence } from './scoring';
 
 function makeId(str: string): string {
   return createHash('sha256').update(str).digest('hex').slice(0, 12);
@@ -15,11 +16,12 @@ function makeId(str: string): string {
 
 // ---------------------------------------------------------------------------
 // Detecção de metais por palavras-chave no texto do documento
+// Nunca retorna default: sem evidência = array vazio.
 // ---------------------------------------------------------------------------
 
 const METAL_PATTERNS: [RegExp, MetalTag][] = [
   [
-    /transmiss[aã]o\s+el[eé]trica|linha\s+de\s+transmiss[aã]o|distribui[cç][aã]o\s+el[eé]trica|subesta[cç][aã]o|cabo\s+(el[eé]trico|de\s+energia)|data\s+center|refrigera[cç][aã]o/i,
+    /transmiss[aã]o\s+el[eé]trica|linha\s+de\s+transmiss[aã]o|distribui[cç][aã]o\s+el[eé]trica|subesta[cç][aã]o|cabo\s+(el[eé]trico|de\s+energia)/i,
     'cobre',
   ],
   [/alum[íi]n[io]|alumar|metalurgia|siderurg|liga[s]?\s+de\s+alum[íi]n[io]/i, 'aluminio'],
@@ -35,13 +37,13 @@ function detectMetals(text: string): MetalTag[] {
     if (pattern.test(text)) metals.add(metal);
   }
 
-  // Infraestrutura energética sempre implica cobre + alumínio
+  // Infraestrutura energética: cobre (cabos) + alumínio (estruturas e condutores)
   if (/transmiss[aã]o|subesta[cç][aã]o|linha\s+de\s+transmiss[aã]o|rede\s+el[eé]trica|500\s*kv|230\s*kv/i.test(text)) {
     metals.add('cobre');
     metals.add('aluminio');
   }
 
-  // Data centers: refrigeração e cabeamento estruturado → cobre
+  // Data centers: cabeamento estruturado e refrigeração → cobre
   if (/data\s+center|datacenter|cabeamento|rack/i.test(text)) {
     metals.add('cobre');
   }
@@ -53,7 +55,30 @@ function detectMetals(text: string): MetalTag[] {
     metals.add('ligas');
   }
 
-  return metals.size > 0 ? [...metals] : ['cobre'];
+  // Etanol / bioenergia / usinas agroindustriais: motores e sistemas elétricos industriais → cobre
+  if (/usina.*etanol|etanol.*usina|biodiesel|bioenergia|planta.*biocombust/i.test(text)) {
+    metals.add('cobre');
+  }
+
+  // Papel e celulose: grandes motores industriais, caldeiras → cobre + alumínio
+  if (/celulose|papel\s+e\s+celulose/i.test(text)) {
+    metals.add('cobre');
+    metals.add('aluminio');
+  }
+
+  // Saneamento: motores de bombeamento e fiação → cobre
+  if (/saneamento|esta[cç][aã]o\s+de\s+tratamento|ETE|ETA/i.test(text)) {
+    metals.add('cobre');
+  }
+
+  // Baterias / BESS: alumínio (eletrodos, carcaça) + cobre (coletores de corrente)
+  if (/baterias|BESS|armazenamento\s+de\s+energia/i.test(text)) {
+    metals.add('cobre');
+    metals.add('aluminio');
+  }
+
+  // Sem evidência → array vazio (sem default)
+  return [...metals];
 }
 
 // ---------------------------------------------------------------------------
@@ -137,16 +162,16 @@ export function normalizeDocuments(docs: SourceDocument[]): {
     const fullText = doc.title + ' ' + JSON.stringify(doc.rawPayload);
     const metalTags = detectMetals(fullText);
     const eventType = resolveEventType(doc);
-    const confidence = EVENT_TYPE_WEIGHT[eventType] ?? 0.50;
+    const baseConfidence = EVENT_TYPE_WEIGHT[eventType] ?? 0.50;
+
+    // --- Score e tier comercial
+    const { opportunityScore, relevanceTier } = scoreOpportunity(doc);
+    const confidence = adjustConfidence(baseConfidence, opportunityScore);
 
     // --- Entidade principal (empresa)
     const entityName = extractEntityName(doc);
     const entityKind =
-      doc.source === 'aneel'
-        ? 'company'
-        : doc.source === 'b3'
-        ? 'issuer'
-        : 'company';
+      doc.source === 'b3' ? 'issuer' : 'company';
 
     const entityId = makeId(entityName.toLowerCase());
     if (!entityIndex.has(entityId)) {
@@ -194,6 +219,8 @@ export function normalizeDocuments(docs: SourceDocument[]): {
       entityIds,
       metalTags,
       confidence,
+      opportunityScore,
+      relevanceTier,
       humanFeedback: emptyHumanFeedback(),
     };
 

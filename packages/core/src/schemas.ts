@@ -85,6 +85,9 @@ export type EventType = z.infer<typeof EventTypeSchema>;
 export const MetalTagSchema = z.enum(['cobre', 'aluminio', 'bronze', 'latao', 'ligas']);
 export type MetalTag = z.infer<typeof MetalTagSchema>;
 
+export const RelevanceTierSchema = z.enum(['A', 'B', 'C', 'D']);
+export type RelevanceTier = z.infer<typeof RelevanceTierSchema>;
+
 export const EventSchema = z.object({
   id: z.string(),
   type: EventTypeSchema,
@@ -95,6 +98,10 @@ export const EventSchema = z.object({
   entityIds: z.array(z.string()),
   metalTags: z.array(MetalTagSchema),
   confidence: z.number().min(0).max(1),
+  /** Score comercial de 0–100. Calculado em packages/graph/src/scoring.ts. */
+  opportunityScore: z.number().min(0).max(100).optional(),
+  /** Tier de relevância comercial: A (one-pager) → D (descartar). */
+  relevanceTier: RelevanceTierSchema.optional(),
   humanFeedback: HumanFeedbackSchema,
 });
 
